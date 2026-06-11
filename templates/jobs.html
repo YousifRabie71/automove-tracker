@@ -1,0 +1,90 @@
+{% extends "layout.html" %}
+
+{% block title %}Jobs - AutoMove Tracker{% endblock %}
+
+{% block page_title %}Jobs{% endblock %}
+
+{% block content %}
+
+<section class="table-panel">
+    <div class="table-header">
+        <div>
+            <h2>Transport Jobs</h2>
+            <p>View, search, filter, edit, and delete your transport jobs.</p>
+        </div>
+
+        <a href="/add-job" class="primary-link">+ Add Job</a>
+    </div>
+
+    <form action="/jobs" method="get" class="filter-form">
+        <input
+            name="q"
+            type="text"
+            placeholder="Search customer, city, or vehicle"
+            value="{{ q }}"
+            autocomplete="off"
+        >
+
+        <select name="status">
+            <option value="">All Statuses</option>
+            <option value="pending" {% if status_filter == "pending" %}selected{% endif %}>Pending</option>
+            <option value="in progress" {% if status_filter == "in progress" %}selected{% endif %}>In Progress</option>
+            <option value="completed" {% if status_filter == "completed" %}selected{% endif %}>Completed</option>
+        </select>
+
+        <button type="submit" class="primary-btn">Search</button>
+        <a href="/jobs" class="secondary-btn">Clear</a>
+    </form>
+
+    {% if jobs %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Route</th>
+                        <th>Vehicle</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for job in jobs %}
+                        <tr>
+                            <td>{{ job.customer_name }}</td>
+                            <td>{{ job.pickup_city }} → {{ job.delivery_city }}</td>
+                            <td>{{ job.vehicle }}</td>
+                            <td>€{{ "%.2f"|format(job.price) }}</td>
+                            <td>
+                                <span class="status-badge status-{{ job.status|replace(' ', '-') }}">
+                                    {{ job.status }}
+                                </span>
+                            </td>
+                            <td>{{ job.job_date }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="/edit-job/{{ job.id }}" class="small-btn edit-btn">Edit</a>
+
+                                    <form action="/delete-job/{{ job.id }}" method="post" onsubmit="return confirm('Delete this job?');">
+                                        <button type="submit" class="small-btn delete-btn">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No jobs found</h3>
+            <p>No jobs match your current search or filter.</p>
+            <a href="/add-job" class="primary-link">Add Job</a>
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+
+{% block title %}Invoices - AutoMove Tracker{% endblock %}
+
+{% block page_title %}Invoices{% endblock %}
+
+{% block content %}
+
+<section class="table-panel">
+    <div class="table-header">
+        <div>
+            <h2>Invoices</h2>
+            <p>Create and view printable invoices for your transport jobs.</p>
+        </div>
+
+        <a href="/add-job" class="primary-link">+ Add Job</a>
+    </div>
+
+    {% if jobs %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Customer</th>
+                        <th>Route</th>
+                        <th>Vehicle</th>
+                        <th>Price</th>
+                        <th>Expenses</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for job in jobs %}
+                        <tr>
+                            <td>AM-{{ "%05d"|format(job.id) }}</td>
+                            <td>{{ job.customer_name }}</td>
+                            <td>{{ job.pickup_city }} → {{ job.delivery_city }}</td>
+                            <td>{{ job.vehicle }}</td>
+                            <td>€{{ "%.2f"|format(job.price) }}</td>
+                            <td>€{{ "%.2f"|format(job.total_expenses) }}</td>
+                            <td>
+                                <span class="status-badge status-{{ job.status|replace(' ', '-') }}">
+                                    {{ job.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="/invoice/{{ job.id }}" class="small-btn edit-btn">View Invoice</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No invoices yet</h3>
+            <p>Add a transport job first, then you can create an invoice.</p>
+            <a href="/add-job" class="primary-link">Add Job</a>
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}

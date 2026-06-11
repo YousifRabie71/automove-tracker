@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - AutoMove Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="auth-body">
+    <div class="auth-card">
+        <div class="auth-logo">AM</div>
+        <h1>Create Account</h1>
+        <p>Start managing your transport jobs</p>
+
+        {% if error %}
+            <div class="error-box">{{ error }}</div>
+        {% endif %}
+
+        <form action="/register" method="post">
+            <input autocomplete="off" autofocus name="username" placeholder="Username" type="text">
+            <input name="password" placeholder="Password" type="password">
+            <input name="confirmation" placeholder="Confirm password" type="password">
+            <button type="submit">Register</button>
+        </form>
+
+        <p class="auth-link">
+            Already have an account?
+            <a href="/login">Login</a>
+        </p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+{% extends "layout.html" %}
+
+{% block title %}Expenses - AutoMove Tracker{% endblock %}
+
+{% block page_title %}Expenses{% endblock %}
+
+{% block content %}
+
+<section class="form-panel">
+    <div class="section-heading">
+        <h2>Add Expense</h2>
+        <p>Record costs such as fuel, train tickets, hotels, insurance, or other job expenses.</p>
+    </div>
+
+    {% if error %}
+        <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    {% if jobs %}
+        <form action="/expenses" method="post" class="data-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Related Job</label>
+                    <select name="job_id">
+                        <option value="">Choose job</option>
+
+                        {% for job in jobs %}
+                            <option value="{{ job.id }}">
+                                {{ job.customer_name }} — {{ job.pickup_city }} to {{ job.delivery_city }} — {{ job.vehicle }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category">
+                        <option value="">Choose category</option>
+                        <option value="Fuel">Fuel</option>
+                        <option value="Train Ticket">Train Ticket</option>
+                        <option value="Hotel">Hotel</option>
+                        <option value="Insurance">Insurance</option>
+                        <option value="Parking">Parking</option>
+                        <option value="Toll">Toll</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Amount (€)</label>
+                    <input name="amount" type="number" min="0" step="0.01" placeholder="Example: 45.50">
+                </div>
+
+                <div class="form-group">
+                    <label>Expense Date</label>
+                    <input name="expense_date" type="date">
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Description</label>
+                    <textarea name="description" rows="3" placeholder="Optional expense notes"></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="primary-btn">Save Expense</button>
+            </div>
+        </form>
+    {% else %}
+        <div class="empty-state">
+            <h3>No jobs available</h3>
+            <p>You need to add a job before recording expenses.</p>
+            <a href="/add-job" class="primary-link">Add Job First</a>
+        </div>
+    {% endif %}
+</section>
+
+<section class="table-panel expenses-table-panel">
+    <div class="table-header">
+        <div>
+            <h2>Expense History</h2>
+            <p>Total recorded expenses: <strong>€{{ "%.2f"|format(total_expenses) }}</strong></p>
+        </div>
+    </div>
+
+    {% if expenses %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Job</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for expense in expenses %}
+                        <tr>
+                            <td>
+                                {{ expense.customer_name }}<br>
+                                <span class="muted-small">
+                                    {{ expense.pickup_city }} → {{ expense.delivery_city }}
+                                </span>
+                            </td>
+
+                            <td>{{ expense.category }}</td>
+                            <td>€{{ "%.2f"|format(expense.amount) }}</td>
+                            <td>{{ expense.expense_date }}</td>
+                            <td>
+                                {% if expense.description %}
+                                    {{ expense.description }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <form action="/delete-expense/{{ expense.id }}" method="post" onsubmit="return confirm('Delete this expense?');">
+                                    <button type="submit" class="small-btn delete-btn">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No expenses yet</h3>
+            <p>Expenses you add will appear here.</p>
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}

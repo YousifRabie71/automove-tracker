@@ -1,0 +1,271 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard - AutoMove Tracker{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<section class="welcome-card">
+    <div class="welcome-left">
+        <div class="welcome-icon-box">
+            <span class="svg-icon icon-dashboard"></span>
+        </div>
+
+        <div>
+            <h2>Welcome, {{ username }}</h2>
+            <p class="subtitle">Manage transport jobs, expenses, invoices, and profit from one workspace.</p>
+
+            <div class="business-info">
+                <div>
+                    <span>Total Jobs</span>
+                    <strong>{{ total_jobs }}</strong>
+                </div>
+
+                <div>
+                    <span>Active Jobs</span>
+                    <strong>{{ in_progress_jobs }}</strong>
+                </div>
+
+                <div>
+                    <span>Completed</span>
+                    <strong>{{ completed_jobs }}</strong>
+                </div>
+
+                <div>
+                    <span>Net Profit</span>
+                    <strong>€{{ "%.2f"|format(profit) }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="target-card">
+        <div class="target-header">
+            <strong>Monthly Revenue Goal</strong>
+            <span>{{ "%.0f"|format(monthly_percent) }}%</span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="monthly-progress" data-width="{{ monthly_percent }}"></div>
+        </div>
+
+        <p>
+            €{{ "%.2f"|format(monthly_income) }}
+            of €{{ "%.2f"|format(monthly_goal) }}
+            revenue goal this month.
+        </p>
+
+        <a href="/reports" class="target-button">View Report</a>
+    </div>
+</section>
+
+<section class="kpi-grid">
+    <div class="kpi-card icon-card">
+        <div class="metric-icon">
+            <span class="svg-icon icon-income"></span>
+        </div>
+
+        <div>
+            <span>Total Income</span>
+            <strong>€{{ "%.2f"|format(total_income) }}</strong>
+            <p>All transport revenue</p>
+        </div>
+    </div>
+
+    <div class="kpi-card icon-card">
+        <div class="metric-icon">
+            <span class="svg-icon icon-costs"></span>
+        </div>
+
+        <div>
+            <span>Total Expenses</span>
+            <strong>€{{ "%.2f"|format(total_expenses) }}</strong>
+            <p>All recorded costs</p>
+        </div>
+    </div>
+
+    <div class="kpi-card icon-card">
+        <div class="metric-icon">
+            <span class="svg-icon icon-profit"></span>
+        </div>
+
+        <div>
+            <span>Net Profit</span>
+            <strong>€{{ "%.2f"|format(profit) }}</strong>
+            <p>Income after costs</p>
+        </div>
+    </div>
+
+    <div class="kpi-card icon-card">
+        <div class="metric-icon">
+            <span class="svg-icon icon-average"></span>
+        </div>
+
+        <div>
+            <span>Average Job</span>
+            <strong>€{{ "%.2f"|format(average_job_price) }}</strong>
+            <p>Average price per job</p>
+        </div>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card icon-status-card">
+        <div class="status-icon-box">
+            <span class="svg-icon icon-pending"></span>
+        </div>
+
+        <h3>Pending Jobs</h3>
+        <p>Waiting for transport</p>
+        <strong>{{ pending_jobs }}</strong>
+    </div>
+
+    <div class="stat-card icon-status-card">
+        <div class="status-icon-box">
+            <span class="svg-icon icon-progress"></span>
+        </div>
+
+        <h3>In Progress</h3>
+        <p>Currently active</p>
+        <strong>{{ in_progress_jobs }}</strong>
+    </div>
+
+    <div class="stat-card icon-status-card">
+        <div class="status-icon-box">
+            <span class="svg-icon icon-completed"></span>
+        </div>
+
+        <h3>Completed Jobs</h3>
+        <p>Finished transports</p>
+        <strong>{{ completed_jobs }}</strong>
+    </div>
+
+    <div class="stat-card quick-card">
+        <h3>Quick Access</h3>
+        <a href="/add-job">Add New Job</a>
+        <a href="/expenses">Add Expense</a>
+        <a href="/invoices">Create Invoice</a>
+    </div>
+</section>
+
+<section class="dashboard-two-column">
+    <div class="dashboard-panel">
+        <div class="section-heading heading-with-icon">
+            <div class="panel-heading-icon">
+                <span class="svg-icon icon-recent"></span>
+            </div>
+
+            <div>
+                <h2>Recent Jobs</h2>
+                <p>Latest transport activity.</p>
+            </div>
+        </div>
+
+        {% if recent_jobs %}
+            <div class="mini-table">
+                {% for job in recent_jobs %}
+                    <div class="mini-row">
+                        <div>
+                            <strong>{{ job.customer_name }}</strong>
+                            <span>{{ job.pickup_city }} → {{ job.delivery_city }}</span>
+                        </div>
+
+                        <div class="mini-row-right">
+                            <strong>€{{ "%.2f"|format(job.price) }}</strong>
+                            <span class="status-badge status-{{ job.status|replace(' ', '-') }}">
+                                {{ job.status }}
+                            </span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state small-empty">
+                <h3>No jobs yet</h3>
+                <p>Add your first job to see activity here.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="dashboard-panel">
+        <div class="section-heading heading-with-icon">
+            <div class="panel-heading-icon">
+                <span class="svg-icon icon-categories"></span>
+            </div>
+
+            <div>
+                <h2>Expense Categories</h2>
+                <p>Top cost categories.</p>
+            </div>
+        </div>
+
+        {% if expense_categories %}
+            <div class="category-list">
+                {% for category in expense_categories %}
+                    <div class="category-item">
+                        <div>
+                            <strong>{{ category.category }}</strong>
+                            <span>Recorded expense</span>
+                        </div>
+
+                        <p>€{{ "%.2f"|format(category.total) }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state small-empty">
+                <h3>No expenses yet</h3>
+                <p>Add expenses to see cost breakdowns.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="modules-grid">
+    <a href="/jobs" class="module-card icon-module-card">
+        <div class="module-icon-box">
+            <span class="svg-icon icon-job-management"></span>
+        </div>
+
+        <h3>Job Management</h3>
+        <p>Create, edit, search, and track vehicle transport jobs.</p>
+    </a>
+
+    <a href="/expenses" class="module-card icon-module-card">
+        <div class="module-icon-box">
+            <span class="svg-icon icon-expense-tracking"></span>
+        </div>
+
+        <h3>Expense Tracking</h3>
+        <p>Record costs and link each expense to a transport job.</p>
+    </a>
+
+    <a href="/invoices" class="module-card icon-module-card">
+        <div class="module-icon-box">
+            <span class="svg-icon icon-invoice-generator"></span>
+        </div>
+
+        <h3>Invoice Generator</h3>
+        <p>Generate printable invoices and save them as PDF.</p>
+    </a>
+
+    <a href="/reports" class="module-card icon-module-card">
+        <div class="module-icon-box">
+            <span class="svg-icon icon-profit-reports"></span>
+        </div>
+
+        <h3>Profit Reports</h3>
+        <p>Review income, expenses, status, and job profitability.</p>
+    </a>
+</section>
+
+<script>
+    const progress = document.getElementById("monthly-progress");
+
+    if (progress) {
+        progress.style.width = progress.dataset.width + "%";
+    }
+</script>
+
+{% endblock %}

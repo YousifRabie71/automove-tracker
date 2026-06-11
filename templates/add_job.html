@@ -1,0 +1,73 @@
+{% extends "layout.html" %}
+
+{% block title %}Add Job - AutoMove Tracker{% endblock %}
+
+{% block page_title %}Add Job{% endblock %}
+
+{% block content %}
+
+<section class="form-panel">
+    <div class="section-heading">
+        <h2>Add New Transport Job</h2>
+        <p>Enter the job details below.</p>
+    </div>
+
+    {% if error %}
+        <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <form action="/add-job" method="post" class="data-form">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Customer Name</label>
+                <input name="customer_name" type="text" placeholder="Example: Ahmed Ali" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label>Vehicle</label>
+                <input name="vehicle" type="text" placeholder="Example: Audi A6 2018" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label>Pickup City</label>
+                <input name="pickup_city" type="text" placeholder="Example: Munich" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label>Delivery City</label>
+                <input name="delivery_city" type="text" placeholder="Example: Berlin" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label>Price (€)</label>
+                <input name="price" type="number" min="0" step="0.01" placeholder="Example: 250">
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status">
+                    <option value="pending">Pending</option>
+                    <option value="in progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Job Date</label>
+                <input name="job_date" type="date">
+            </div>
+
+            <div class="form-group full-width">
+                <label>Notes</label>
+                <textarea name="notes" rows="4" placeholder="Optional notes about this job"></textarea>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="/jobs" class="secondary-btn">Cancel</a>
+            <button type="submit" class="primary-btn">Save Job</button>
+        </div>
+    </form>
+</section>
+
+{% endblock %}

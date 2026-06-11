@@ -1,0 +1,136 @@
+{% extends "layout.html" %}
+
+{% block title %}Reports - AutoMove Tracker{% endblock %}
+
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+
+<section class="reports-grid">
+    <div class="report-card">
+        <span>Total Jobs</span>
+        <strong>{{ total_jobs }}</strong>
+        <p>All registered transport jobs</p>
+    </div>
+
+    <div class="report-card">
+        <span>Total Income</span>
+        <strong>€{{ "%.2f"|format(total_income) }}</strong>
+        <p>Income from all jobs</p>
+    </div>
+
+    <div class="report-card">
+        <span>Total Expenses</span>
+        <strong>€{{ "%.2f"|format(total_expenses) }}</strong>
+        <p>Recorded business costs</p>
+    </div>
+
+    <div class="report-card">
+        <span>Profit</span>
+        <strong>€{{ "%.2f"|format(profit) }}</strong>
+        <p>Income minus expenses</p>
+    </div>
+</section>
+
+<section class="reports-two-column">
+    <div class="report-panel">
+        <div class="section-heading">
+            <h2>Job Status Summary</h2>
+            <p>Overview of jobs by current status.</p>
+        </div>
+
+        <div class="status-report-list">
+            <div class="status-report-item">
+                <span class="status-badge status-pending">Pending</span>
+                <strong>{{ pending_jobs }}</strong>
+            </div>
+
+            <div class="status-report-item">
+                <span class="status-badge status-in-progress">In Progress</span>
+                <strong>{{ in_progress_jobs }}</strong>
+            </div>
+
+            <div class="status-report-item">
+                <span class="status-badge status-completed">Completed</span>
+                <strong>{{ completed_jobs }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-panel">
+        <div class="section-heading">
+            <h2>Expense Categories</h2>
+            <p>Costs grouped by category.</p>
+        </div>
+
+        {% if expense_categories %}
+            <div class="category-list">
+                {% for category in expense_categories %}
+                    <div class="category-item">
+                        <div>
+                            <strong>{{ category.category }}</strong>
+                            <span>Expense category</span>
+                        </div>
+
+                        <p>€{{ "%.2f"|format(category.total) }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state small-empty">
+                <h3>No expenses yet</h3>
+                <p>Add expenses to see category reports.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="table-panel reports-table-panel">
+    <div class="table-header">
+        <div>
+            <h2>Recent Job Profit</h2>
+            <p>Latest jobs with income, expenses, and profit.</p>
+        </div>
+    </div>
+
+    {% if recent_jobs %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Route</th>
+                        <th>Price</th>
+                        <th>Expenses</th>
+                        <th>Profit</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for job in recent_jobs %}
+                        <tr>
+                            <td>{{ job.customer_name }}</td>
+                            <td>{{ job.pickup_city }} → {{ job.delivery_city }}</td>
+                            <td>€{{ "%.2f"|format(job.price) }}</td>
+                            <td>€{{ "%.2f"|format(job.total_expenses) }}</td>
+                            <td>€{{ "%.2f"|format(job.profit) }}</td>
+                            <td>
+                                <span class="status-badge status-{{ job.status|replace(' ', '-') }}">
+                                    {{ job.status }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No jobs yet</h3>
+            <p>Add jobs to see report data.</p>
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}
